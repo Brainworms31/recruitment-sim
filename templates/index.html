@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Recruitment Simulator</title>
+<style>
+  body { font-family: sans-serif; text-align: center; background: #e8f4fd; color: #222; }
+  .cards { display: grid; grid-template-columns: repeat(5, 110px); gap: 10px; justify-content: center; margin: 20px; }
+  .card { padding: 30px 5px; border-radius: 8px; background: #f8c8e8; } /* 3 star */
+  .two { background: #ffe69a; } /* 2 star */
+  .one { background: #cfe0f5; } /* 1 star */
+</style>
+
+<form method="post">
+  <button name="action" value="recruit">Recruit x10</button>
+  <button name="action" value="reset">Reset</button>
+</form>
+
+<div class="cards">
+  {% for name in names %}
+    <div class="card {% if name == "1★" %}one{% elif name == "2★" %}two{% endif %}">{{ name }}</div>
+  {% endfor %}
+</div>
+
+<p>Recruitment charge: {{ charge }}</p>
+<p>Pyroxenes Spent: {{ spent }}</p>
+<p>Rate-up Student Count: {{ featured_count }}</p>
