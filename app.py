@@ -1,12 +1,31 @@
 import random
 import os
+import json
 from flask import Flask, request, render_template, session
 
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
 
-RATE_UP = "Hoshino"
-OTHER_3 = ["Hina", "Iori"]
+RATE_UP = "Hoshino" # Will change later
+
+with open("students.json", encoding="utf-8") as f:
+    students = json.load(f)
+
+def names_with(stars):
+    return [
+        s["Name"]
+        for s in students
+        if s["StarGrade"] == stars
+        and s["IsReleased"][1]
+        and s["IsLimited"] == 0
+        and s["Name"] != RATE_UP
+    ]
+
+STUDENTS_1 = names_with(1)
+STUDENTS_2 = names_with(2)
+OTHER_3 = names_with(3)
+
+
 
 def pull():
     result = random.choices([1,2,3], weights=[78.5,18.5,3])
@@ -17,11 +36,13 @@ def guaranteed_pull():
     return result[0]
 
 def describe(star):
-    if star != 3:
-        return f"{star}★"
+    if star == 1:
+        return (1, random.choice(STUDENTS_1))
+    if star == 2:
+        return (2, random.choice(STUDENTS_2))
     if random.random() < 0.7 / 3:
-        return RATE_UP
-    return random.choice(OTHER_3)
+        return (3, RATE_UP)
+    return (3, random.choice(OTHER_3))
 
 def recruit(i):
     session["charge"]
@@ -29,18 +50,18 @@ def recruit(i):
     session["charge"] += 1
 
     if session["charge"] == 200:
-        name = RATE_UP
+        name = (3, RATE_UP)
     elif session["charge"] == 100:
         if random.random() < 0.5:
-            name = RATE_UP
+            name = (3, RATE_UP)
         else:
-            name = random.choice(OTHER_3)
+            name = (3, random.choice(OTHER_3))
     elif i == 9:
         name = describe(guaranteed_pull())
     else:
         name = describe(pull())
 
-    if name == RATE_UP:
+    if name[1] == RATE_UP:
         session["charge"] = 0
         session["featured_count"] += 1
     return name

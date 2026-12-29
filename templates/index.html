@@ -15,8 +15,10 @@
 </form>
 
 <div class="cards">
-  {% for name in names %}
-    <div class="card {% if name == "1★" %}one{% elif name == "2★" %}two{% endif %}">{{ name }}</div>
+  {% for star, name in names %}
+    <div class="card {% if star == 1 %}one{% elif star == 2 %}two{% endif %}">
+      {{ name }}<br>{{ star }}★
+    </div>
   {% endfor %}
 </div>
 
